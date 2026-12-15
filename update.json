@@ -12,11 +12,17 @@
     "framing",
     "metadata"
   ],
-  "latest": "v0.1.0",
+  "latest": "v0.1.1",
   "versions": {
     "v0.1.0": {
       "url": "https://github.com/conkiubebong/tigr_grpc/releases/download/v0.1.0/tigr_grpc-v0.1.0.zip",
       "sha256": "6891aaf06e706dbf5b340f66dd625c99e40f15d6d4442b6147bbe6c21ee5cd1e",
+      "date": "2026-12-16",
+      "dependencies": {}
+    },
+    "v0.1.1": {
+      "url": "https://github.com/conkiubebong/tigr_grpc/releases/download/v0.1.1/tigr_grpc-v0.1.1.zip",
+      "sha256": "b1da9889f0a98c60352ebdd4370e678334379f3339d92d10ab0008ea306caa6a",
       "date": "2026-12-16",
       "dependencies": {}
     }
