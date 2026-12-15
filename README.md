@@ -20,3 +20,12 @@ import grpc
 ## Origin
 
 grpc/grpc-go (Apache-2.0) and grpc/grpc-rust tonic (MIT)
+
+## Capabilities
+
+- `encode_frame`/`decode_frame`: bounded five-byte gRPC record framing.
+- `parse_status`: extracts `grpc-status` and `grpc-message` metadata.
+
+Runtime: DaoMai/Tigr on Windows x64; HTTP/2 and protobuf are caller-owned
+(`tigr_http2` can provide the transport). Compression algorithms and schema
+generation are outside this release.
