@@ -1,0 +1,10 @@
+Upstream references
+===================
+
+grpc/grpc-go
+  https://github.com/grpc/grpc-go
+  Apache License 2.0.
+
+grpc/grpc-rust / tonic
+  https://github.com/grpc/grpc-rust
+  MIT License.

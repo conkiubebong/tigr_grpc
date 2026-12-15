@@ -1,14 +1,13 @@
 # Module map
 
-## Capabilities
+## Scope
 
-Distribution `tigr_grpc` exposes `import grpc`.
+The module implements the five-byte gRPC message record, bounded decoding and
+`grpc-status`/`grpc-message` metadata parsing. It deliberately leaves HTTP/2
+transport and protobuf schema generation to sibling modules.
 
-| Capability | Public API | Verified targets |
-| --- | --- | --- |
+## Upstream references
 
-## Source ownership
-
-## Dependencies
-
-- No import edges found.
+- `grpc/grpc-go`, Apache-2.0: record framing and status metadata behavior.
+- `grpc/grpc-rust`/`tonic`, MIT: high-performance HTTP/2 gRPC layering.
+- The gRPC protocol specification is normative.

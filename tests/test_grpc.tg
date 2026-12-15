@@ -1,0 +1,20 @@
+from grpc import decode_frame, encode_frame, parse_status
+
+class Test:
+    passed: int
+    failed: int
+    def __init__(self) -> None:
+        self.passed = 0; self.failed = 0
+    def ok(self, value: bool, name: str) -> None:
+        if value: self.passed += 1
+        else: self.failed += 1; print("FAIL " + name)
+
+t: Test = Test()
+wire = encode_frame([1, 2, 3])
+d = decode_frame(wire)
+t.ok(d.ok and d.frame.message == [1, 2, 3] and d.consumed == 8, "frame round trip")
+t.ok(decode_frame(wire[0:4]).partial, "partial header")
+t.ok(decode_frame([2, 0, 0, 0, 0]).error == "compression-flag", "bad flag")
+s = parse_status(["grpc-status:7", "grpc-message: denied"])
+t.ok(s.code == 7 and s.message == " denied", "status metadata")
+print(str(t.passed) + " passed, " + str(t.failed) + " failed")

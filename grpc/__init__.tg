@@ -1,1 +1,74 @@
-# grpc: public re-exports for tigr_grpc
+"""Sans-IO core helpers for gRPC over HTTP/2."""
+
+class GrpcFrame:
+    compressed: bool
+    message: list[int]
+    def __init__(self) -> None:
+        self.compressed = False
+        self.message = []
+
+class GrpcDecode:
+    ok: bool
+    partial: bool
+    error: str
+    consumed: int
+    frame: GrpcFrame
+    def __init__(self) -> None:
+        self.ok = False; self.partial = False; self.error = ""; self.consumed = 0; self.frame = GrpcFrame()
+
+def encode_frame(message: list[int], compressed: bool = False) -> list[int]:
+    """Encode one five-byte gRPC record header and protobuf message."""
+    if len(message) > 4294967295:
+        raise ValueError("grpc: message too large")
+    out: list[int] = [1 if compressed else 0]
+    n: int = len(message)
+    out.append((n >> 24) & 255); out.append((n >> 16) & 255); out.append((n >> 8) & 255); out.append(n & 255)
+    for b in message:
+        if b < 0 or b > 255: raise ValueError("grpc: byte out of range")
+        out.append(b)
+    return out
+
+def decode_frame(data: list[int], max_message_bytes: int = 16777216) -> GrpcDecode:
+    """Decode one gRPC record and report partial or malformed input."""
+    r: GrpcDecode = GrpcDecode()
+    if len(data) < 5:
+        r.partial = True; return r
+    if data[0] != 0 and data[0] != 1:
+        r.error = "compression-flag"; return r
+    n: int = ((data[1] & 255) << 24) | ((data[2] & 255) << 16) | ((data[3] & 255) << 8) | (data[4] & 255)
+    if n > max_message_bytes:
+        r.error = "message-too-large"; return r
+    if len(data) < 5 + n:
+        r.partial = True; return r
+    r.frame.compressed = data[0] == 1
+    i: int = 0
+    while i < n:
+        r.frame.message.append(data[5 + i] & 255); i += 1
+    r.consumed = 5 + n; r.ok = True
+    return r
+
+class GrpcStatus:
+    code: int
+    message: str
+    def __init__(self, code: int = 0, message: str = "") -> None:
+        self.code = code; self.message = message
+
+def parse_status(headers: list[str]) -> GrpcStatus:
+    """Find grpc-status and grpc-message in lower-case HTTP/2 metadata."""
+    s: GrpcStatus = GrpcStatus()
+    for item in headers:
+        colon: int = item.find(":")
+        if colon < 0: continue
+        key: str = item[0:colon]
+        value: str = item[colon + 1:]
+        if key == "grpc-status":
+            n: int = 0
+            for ch in value:
+                if ord(ch) < 48 or ord(ch) > 57:
+                    s.code = 2; break
+                n = n * 10 + ord(ch) - 48
+            else:
+                s.code = n
+        elif key == "grpc-message":
+            s.message = value
+    return s
