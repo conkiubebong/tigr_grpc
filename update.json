@@ -1,0 +1,14 @@
+{
+  "name": "tigr_grpc",
+  "description": "gRPC over HTTP/2 message framing, status codes, metadata and protobuf messages.",
+  "summary": "",
+  "domain": "",
+  "use_when": "",
+  "keywords": [],
+  "latest": "",
+  "versions": {},
+  "imports": [
+    "grpc"
+  ],
+  "verified_targets": []
+}
